@@ -9,7 +9,7 @@
  *   k.set(true|false)   // dodat ili ne (posle odgovora servera, ili odmah na checkoutu)
  *   k.busy(true|false)  // dugme dok traje plaćanje druge šanse
  *   o.payButton = true: dugme je plaćanje (hvala strana), žuto kao Plati
- *   o.mini = { why }: jedan red sa kvadratićem (checkout)
+ *   o.mini = { head, sta: {id: 'kratak opis'} }: proizvodi jedan ispod drugog sa precrtanom redovnom cenom i kvadratić (checkout)
  *   o.labels = { headOff, headOn, on } menja tekst (hvala strana: "kupljeno" umesto "u korpi")
  */
 (function () {
@@ -23,6 +23,7 @@
   function img(id, name) {
     if (id === 'recept') return '<div class="cover"><img src="/recept-za-viralan-video/assets/boris-cover.jpg" alt=""></div>';
     if (id === 'trik') return '<div class="cover"><img src="/trik/img/korica.jpg" alt=""></div>';
+    if (id === 'koraci') return '<div class="cover"><img src="/4-koraka/img/korica.jpg" alt=""></div>';
     if (id === 'konsultacija') return '<div class="cover type"><span>1 na 1 · 60 min</span><b>Plan za 90 dana</b></div>';
     return '<div class="cover"><img src="/kupi/korica-sveske.png" alt="" onerror="this.parentNode.className=\'cover type\';this.parentNode.innerHTML=\'<span>Interaktivni priručnik</span><b>' +
       esc(name).replace(/'/g, '&#39;') + '</b>\'"></div>';
@@ -44,13 +45,17 @@
   window.Komplet = function (el, o) {
     var added = false;
     var L = o.labels || { headOff: 'Uzmi ceo komplet', headOn: 'Ceo komplet je u korpi', on: 'Dodato u korpu' };
-    var main = o.items[0];
 
-    // Jedan red (checkout): cilj je da mejl, zbir i kartica stanu visoko na telefonu.
+    // Checkout: kupac mora da vidi šta je šta (slika, vrsta, naziv, redovna cena), pa tek onda cenu kompleta.
     if (o.mini) {
       el.className = 'kit mini';
-      el.innerHTML = '<button type="button" class="kc" data-k="kc" aria-pressed="false"><span class="kc-box">' + CHECK.replace(/12/g, '14') + '</span>' +
-        img(main.id, main.name) + '<span><b>Ceo komplet za <em>' + eur(o.bundle.total) + '</em> <s>redovno ' + eur(o.bundle.regular) + '</s></b><small>' + esc(o.mini.why) + '</small></span></button>';
+      el.innerHTML = '<button type="button" class="kc" data-k="kc" aria-pressed="false"><span class="kc-head">' + esc(o.mini.head) + '</span>' +
+        o.items.map(function (i) {
+          return '<span class="kc-it">' + img(i.id, i.name).replace(/<(\/?)div/g, '<$1span') +
+            '<span class="kc-tx"><small>' + esc((i.tagline || '').split(' · ')[0]) + '</small><b>' + esc(i.name) + '</b><i>' + esc(o.mini.sta[i.id] || '') + '</i></span>' +
+            '<span class="kc-pr">' + (i.gift ? '<em>poklon</em>' : '') + '<s>' + eur(i.regular || i.alone) + '</s></span></span>';
+        }).join('') +
+        '<span class="kc-buy"><span class="kc-box">' + CHECK.replace(/12/g, '14') + '</span><span><b>Uzmi ceo komplet za samo <em>' + eur(o.bundle.total) + '</em></b> <s>' + eur(o.bundle.regular) + '</s></span></span></button>';
       var kc = el.querySelector('[data-k="kc"]');
       kc.addEventListener('click', function () { if (added) { if (o.onRemove) o.onRemove(); } else if (o.onAdd) o.onAdd(); });
       return {

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/kupi/kupi.css?v=2512">
+<link rel="stylesheet" href="/kupi/kupi.css?v=2612">
 <script src="https://js.stripe.com/endive/stripe.js"></script>
 <script src="/kupi/kljuc.js"></script>
 </head>
@@ -18,7 +18,8 @@
   Linkovi za pristup se prikazuju odmah (ne čeka se mejl). Ako webhook još nije stigao, server sam pita Stripe.
   Pixel Purchase puca samo kad server kaže (jednom po porudžbini, eventID = PaymentIntent, isti kao CAPI).
   Druga šansa: ko je kupio jedan proizvod, 24 h od plaćanja, bez tajmera na strani (rok i cenu drži server, POST /api/public/shop/upsell).
-  Kupac koji ima video Trik (sam ili u kompletu) umesto plaćene konsultacije vidi besplatan poziv (prijava je ispod videa).
+  Kupac videa 4 koraka prvo vidi konsultaciju (glavna ponuda), pa ispod nje priručnike.
+  Ostali kupci koji imaju video Trik (sam ili u kompletu) umesto plaćene konsultacije vide besplatan poziv (prijava je ispod videa).
   Konsultacija: kupac ebooka vidi ponudu ispod (jednim klikom, POST /upsell sa p=konsultacija), posle plaćanja ide na /kupi/termin/.
 -->
 <header class="top">
@@ -49,7 +50,7 @@
 
     <section class="second konsult" id="konsult" hidden>
       <h2 id="kTitle">Hoćeš da ti složim plan za tvoj profil?</h2>
-      <p id="kBody">Priručnik ti daje postupak, ali ne zna kako izgleda tvoj profil. Na konsultaciji od sat vremena zajedno prolazimo kroz tvoj profil, a ti dobijaš plan za narednih 90 dana: šta da objavljuješ i koliko videa, koji stil montaže ti odgovara, gde da nađeš dobrog editora koji ne košta mnogo i kako da vodiš profil a da ti to ne pojede ceo dan.</p>
+      <p id="kBody">Priručnik ti daje postupak, ali ne zna kako izgleda tvoj profil. Na konsultaciji od sat vremena zajedno prolazimo kroz tvoj profil, a ti dobijaš plan za narednih 90 dana: šta da objavljuješ i koliko videa, koji stil montaže ti odgovara, gde da nađeš dobrog editora koji ne košta mnogo i kako da vodiš profil, a da ti to ne pojede ceo dan.</p>
       <p class="k-week" id="kWeek" hidden></p>
       <button class="btn-add" type="button" id="kBtn"></button>
       <a class="btn-add pay" id="kGo" hidden></a>
@@ -62,7 +63,7 @@
 </main>
 
 <script src="/shop/track.js"></script>
-<script src="/kupi/komplet.js?v=2512"></script>
+<script src="/kupi/komplet.js?v=2612"></script>
 <script>
 (function () {
   'use strict';
@@ -75,7 +76,7 @@
   var O = qs.get('o') || (last && last.o);
   var K = qs.get('k') || (last && last.k);
 
-  var ACT = { recept: 'Preuzmi PDF', upiti: 'Otvori Kontent mašinu', trik: 'Pogledaj video' };
+  var ACT = { recept: 'Preuzmi PDF', upiti: 'Otvori Kontent mašinu', trik: 'Pogledaj video', koraci: 'Pogledaj video' };
   var SECOND = {
     // kupio Recept, nudi se sveska (i video na poklon)
     recept: {
@@ -97,6 +98,13 @@
       body: function () { return 'Trik pokaže koja verzija klipa prolazi, ali ideju za klip i dalje moraš da smisliš ti. U Receptu je postupak u pet koraka po kom smišljam klipove za klijente, a u Kontent mašini za svoj posao pišeš teme, poziv na kraju klipa i prvu poruku onome ko ti se javi.'; },
       button: function (s) { return 'Dodaj oba za ' + eur(s.price); },
       ok: 'Oba priručnika su dodata. Linkovi su gore na strani, a poslao sam ih i na mejl.'
+    },
+    // kupio 4 koraka, nude se oba priručnika (i Trik na poklon), ispod konsultacije
+    koraci: {
+      title: function (s) { return 'Hoćeš i oba priručnika za ' + eur(s.price) + '?'; },
+      body: function () { return 'Drugi korak iz videa traži novu ideju za svaki klip. U priručniku Recept je postupak u pet koraka po kom smišljam klipove za klijente, a u priručniku Kontent mašina za svoj posao pišeš teme, poziv na kraju klipa i prvu poruku onome ko ti se javi.'; },
+      button: function (s) { return 'Dodaj oba za ' + eur(s.price); },
+      ok: 'Oba priručnika i video Trik su dodati. Linkovi su gore na strani, a poslao sam ih i na mejl.'
     }
   };
 
@@ -165,6 +173,15 @@
     var box = $('konsult');
     if (!k || kDeclined) { box.hidden = true; return; }
     var onlyKonsult = !d.links.length;
+    // Uz video 4 koraka konsultacija je glavna ponuda: ide iznad priručnika i dugme je žuto.
+    if (d.entry === 'koraci') {
+      if (box.nextElementSibling !== $('second')) $('second').parentNode.insertBefore(box, $('second'));
+      $('kBtn').classList.add('pay');
+      if (!k.paid) {
+        $('kTitle').textContent = 'Koji od 4 koraka fali tvom profilu?';
+        $('kBody').textContent = 'Na konsultaciji od sat vremena zajedno prolazimo kroz tvoj profil i vidimo koji korak ti fali, a ti dobijaš plan za narednih 90 dana: šta da objavljuješ i koliko videa, koji stil montaže ti odgovara, gde da nađeš dobrog editora koji ne košta mnogo i kako da vodiš profil, a da ti to ne pojede ceo dan.';
+      }
+    }
     if (k.paid) {
       // Kupio konsultaciju (samu ili ovde): nema ponude, samo termin.
       if (onlyKonsult) {
@@ -265,7 +282,7 @@
   var paidSecond = false;
   // Šta je kupac već platio: proizvod kog nema među stavkama ponude.
   function boughtOf(s) {
-    return ['recept', 'upiti', 'trik'].filter(function (p) { return !s.items.some(function (i) { return i.id === p; }); })[0];
+    return ['recept', 'upiti', 'trik', 'koraci'].filter(function (p) { return !s.items.some(function (i) { return i.id === p; }); })[0];
   }
   function renderSecond(s) {
     var box = $('second');

@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/kupi/kupi.css?v=2512">
+<link rel="stylesheet" href="/kupi/kupi.css?v=2612">
 <script src="https://js.stripe.com/endive/stripe.js"></script>
 <script src="/kupi/kljuc.js"></script>
 </head>
 <body data-page="checkout">
 <!--
-  Checkout Borisovog shopa: /kupi/?p=recept, /kupi/?p=upiti, /kupi/?p=trik ili /kupi/?p=konsultacija (bez doplate, posle plaćanja termin)
+  Checkout Borisovog shopa: /kupi/?p=recept, /kupi/?p=upiti, /kupi/?p=trik, /kupi/?p=koraci ili /kupi/?p=konsultacija (bez doplate, posle plaćanja termin)
   Sa &komplet=1 (dugme "Uzmi komplet" na landingu) komplet je već izabran, može da se skine.
   Ponuda iz mejla treće šanse: /kupi/?p=upiti&o=<porudžbina>&k=<ključ>
   Cene, nazivi i doplata dolaze sa servera (GET /api/public/shop/config). Iznos računa server,
@@ -45,7 +45,7 @@
       <h2 class="about-h">Šta dobijaš</h2>
       <ul class="about-l">
         <li>Poziv od sat vremena sa mnom, preko Google Meeta. Zajedno prolazimo kroz tvoj trenutni profil.</li>
-        <li>Plan za narednih 90 dana, napravljen za tvoj profil: šta da objavljuješ i koliko videa, koji stil montaže ti odgovara, gde da nađeš dobrog editora koji ne košta mnogo i kako da vodiš profil a da ti to ne pojede ceo dan.</li>
+        <li>Plan za narednih 90 dana, napravljen za tvoj profil: šta da objavljuješ i koliko videa, koji stil montaže ti odgovara, gde da nađeš dobrog editora koji ne košta mnogo i kako da vodiš profil, a da ti to ne pojede ceo dan.</li>
         <li>Termin biraš odmah posle plaćanja, radnim danima između 10 i 15 h.</li>
       </ul>
       <p class="about-w" id="weekLeft" hidden></p>
@@ -80,7 +80,7 @@
 </main>
 
 <script src="/shop/track.js"></script>
-<script src="/kupi/komplet.js?v=2512"></script>
+<script src="/kupi/komplet.js?v=2612"></script>
 <script>
 (function () {
   'use strict';
@@ -92,12 +92,19 @@
   var OFFER = qs.get('o') && qs.get('k') ? { o: qs.get('o'), k: qs.get('k') } : null;
   var PREV_KEY = 'shop_prev_' + P + (OFFER ? '_mejl' : '');
 
-  // Doplata u jednom redu: naziv i zašto (Borisovo prvo lice). Cene dolaze sa servera.
+  // Doplata: naslov kutije po ulazu i šta je koji proizvod (Borisovo prvo lice). Cene i nazivi dolaze sa servera.
   var COPY = {
-    recept: { mini: { why: 'Dobijaš i Kontent mašinu, priručnik za upite, a na poklon video „Trik od 5 minuta za 10 puta više pregleda”.' } },
-    upiti: { mini: { why: 'Dobijaš i Recept, postupak za smišljanje viralnih klipova, a na poklon video „Trik od 5 minuta za 10 puta više pregleda”.' } },
-    trik: { mini: { why: 'Uz video dobijaš oba moja priručnika: Recept za smišljanje viralnog videa i Kontent mašinu za besplatne upite.' } }
+    recept: { mini: { head: 'Uz Recept dodaj i ovo' } },
+    upiti: { mini: { head: 'Uz Kontent mašinu dodaj i ovo' } },
+    trik: { mini: { head: 'Uz video dodaj i dva priručnika' } },
+    koraci: { mini: { head: 'Uz video dodaj i ovo' } }
   };
+  var STA = {
+    recept: 'Pet koraka do ideje za klip',
+    upiti: 'Osam koraka do plana objava za 30 dana',
+    trik: 'Isti klip, tri verzije i 113.000 pregleda'
+  };
+  Object.keys(COPY).forEach(function (k) { COPY[k].mini.sta = STA; });
   var ERR = {
     card_declined: 'Banka je odbila karticu. Probaj drugu karticu ili pozovi banku.',
     generic_decline: 'Banka je odbila karticu. Probaj drugu karticu ili pozovi banku.',
@@ -120,11 +127,11 @@
   function ssSet(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ništa */ } }
 
   var KONSULT = P === 'konsultacija';
-  if (P !== 'recept' && P !== 'upiti' && P !== 'trik' && !KONSULT) {
+  if (P !== 'recept' && P !== 'upiti' && P !== 'trik' && P !== 'koraci' && !KONSULT) {
     $('form').hidden = true;
     var n = $('notice');
     n.hidden = false;
-    n.innerHTML = 'Ovaj link nije potpun. Izaberi šta kupuješ: <a href="/kupi/?p=trik">video</a>, <a href="/kupi/?p=recept">Recept</a> ili <a href="/kupi/?p=upiti">Kontent mašinu</a>.';
+    n.innerHTML = 'Ovaj link nije potpun. Izaberi šta kupuješ: <a href="/kupi/?p=koraci">4 koraka</a>, <a href="/kupi/?p=trik">Trik</a>, <a href="/kupi/?p=recept">Recept</a> ili <a href="/kupi/?p=upiti">Kontent mašinu</a>.';
     return;
   }
   document.body.setAttribute('data-p', P);

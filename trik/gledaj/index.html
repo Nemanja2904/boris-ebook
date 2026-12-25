@@ -88,6 +88,8 @@
 
   function calendar(d) {
     var box = $('cal');
+    // Trik je stigao na poklon uz video 4 koraka: tu se nudi konsultacija, ne besplatan poziv.
+    if (d.free_call === false && !d.booked) { $('go').hidden = true; $('poziv').hidden = true; return; }
     if (d.booked) {
       box.innerHTML = '<div class="booked"><b>Poziv je zakazan</b>' + esc(d.booked) + '. Link za Google Meet ti je na mejlu.</div>';
       $('go').hidden = true;
