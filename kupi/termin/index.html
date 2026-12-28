@@ -4,19 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Termin za konsultaciju - Boris Vasić</title>
+<title>Izbor termina - Boris Vasić</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/kupi/kupi.css">
+<link rel="stylesheet" href="/kupi/kupi.css?v=2912">
+<script>
+  // Analiza profila (ponuda uz besplatan video) ima izgled strane /4-koraka/, ostali proizvodi ostaju tamni.
+  if (new URLSearchParams(location.search).get('p') === 'analiza') {
+    document.documentElement.classList.add('tabla');
+    document.write('<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700..900&family=Red+Hat+Text:wght@400..700&display=swap" rel="stylesheet">');
+  }
+</script>
 <style>
   .termin{margin-top:22px;--eck-accent:#11c7d4;--eck-accent-text:#06181a;--eck-bg:#09090b;--eck-surface:#131316;--eck-border:#26262b;--eck-text:#fafafa;--eck-muted:#a4a4ad}
   .termin .eck{max-width:none}
+  .tabla .lead{margin-bottom:24px}
+  .tabla .termin{--eck-accent:#07938a;--eck-accent-text:#fff;--eck-bg:#fff;--eck-surface:#fff;--eck-border:#d3d9e0;--eck-text:#071c33;--eck-muted:#4b5b6c}
 </style>
 </head>
 <body data-page="termin" data-p="konsultacija">
 <!--
-  Izbor termina za plaćenu konsultaciju: /kupi/termin/?o=<porudžbina sa konsultacijom>&k=<view_key>
+  Izbor termina za plaćenu konsultaciju ili analizu profila (vrstu i trajanje javlja server, &p=analiza samo menja izgled): /kupi/termin/?o=<porudžbina sa konsultacijom>&k=<view_key>
   Link stiže u mejlu posle plaćanja, a hvala strana šalje ovde odmah. Stanje i termine daje GET /api/public/shop/termin,
   zakazivanje ide preko istog kalendara kao besplatan poziv (kalendar.js), samo na rutu za konsultaciju i bez Pixel leada.
 -->
@@ -57,17 +66,23 @@
     return fetch(API + '/api/public/shop/termin?o=' + encodeURIComponent(O) + '&k=' + encodeURIComponent(K)).then(function (r) { return r.json(); });
   }
 
+  function AN(d) { return d.poziv === 'analiza'; }
+
   function mount(d) {
+    if (AN(d)) {
+      $('title').textContent = 'Izaberi termin za analizu';
+      $('lead').textContent = 'Analiza traje 15 minuta, preko Google Meeta. Čim zakažeš, na mejl ti stiže pozivnica sa linkom. Do tada zapiši pitanja koja hoćeš da mi postaviš.';
+    }
     var cal = $('cal');
     cal.setAttribute('data-ec-kalendar', '');
-    cal.setAttribute('data-landing', 'konsultacija');
+    cal.setAttribute('data-landing', d.poziv);
     cal.setAttribute('data-slots', '/api/public/shop/termin?o=' + encodeURIComponent(O) + '&k=' + encodeURIComponent(K));
     cal.setAttribute('data-book', '/api/public/shop/termin');
     cal.setAttribute('data-extra', JSON.stringify({ o: O, k: K }));
     cal.setAttribute('data-email', d.email || '');
-    cal.setAttribute('data-minutes', '60');
-    cal.setAttribute('data-done', 'Konsultacija je zakazana');
-    cal.setAttribute('data-fallback', 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Termin za konsultaciju'));
+    cal.setAttribute('data-minutes', d.minutes);
+    cal.setAttribute('data-done', AN(d) ? 'Analiza je zakazana' : 'Konsultacija je zakazana');
+    cal.setAttribute('data-fallback', 'mailto:' + MAIL + '?subject=' + encodeURIComponent(AN(d) ? 'Termin za analizu profila' : 'Termin za konsultaciju'));
     cal.setAttribute('data-no-pixel', '');
     var s = document.createElement('script');
     s.src = '/kalendar/kalendar.js';
@@ -88,7 +103,7 @@
       if (d && d.status === 'booked') {
         $('pending').hidden = true;
         $('done').hidden = false;
-        $('title').textContent = 'Konsultacija je zakazana';
+        $('title').textContent = AN(d) ? 'Analiza je zakazana' : 'Konsultacija je zakazana';
         $('lead').innerHTML = 'Termin: <b>' + esc(d.label) + '</b>. Pozivnica sa linkom za Google Meet ti je stigla na mejl.' +
           (d.reschedule_url ? ' <a href="' + esc(d.reschedule_url) + '" target="_blank" rel="noopener">Promeni termin</a>' : '');
         return;

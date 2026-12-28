@@ -198,3 +198,19 @@ label.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
   .total{padding-top:10px}
   .total-row{margin-top:4px}
 }
+
+/* Analiza profila (29.12.2026): isti checkout u izgledu strane /4-koraka/ (klasa .tabla na <html>). */
+.tabla{--bg:#edeff2;--surface:#fff;--elevated:#fff;--border:#d3d9e0;--border-strong:#c3cbd4;--accent:#07938a;--accent-ink:#fff;--accent-soft:rgba(7,147,138,.12);--accent-line:rgba(7,147,138,.4);
+  --action:#07938a;--action-ink:#fff;--text:#071c33;--muted:#4b5b6c;--faint:#5f6e7e;--danger:#b3261e;--display:'Red Hat Display',system-ui,sans-serif;--body:'Red Hat Text',system-ui,sans-serif;--mono:'Red Hat Text',system-ui,sans-serif}
+.tabla .brand i{display:none}
+.tabla .p-name,.tabla .thanks h1{font-weight:900;letter-spacing:-.035em}
+.tabla .p-price,.tabla .total-row b{color:var(--text)}
+.tabla .about{background:var(--text);color:#fff;border:0;border-radius:18px;padding:20px 20px 18px}
+.tabla .about-l{color:#d6dee7}
+.tabla .about-l li::marker{color:#2fd0c2}
+.tabla .cover{border-radius:12px;border:0}
+.tabla .cover img{object-position:50% 15%}
+.tabla .input{border-radius:13px;border-width:1.5px}
+.tabla .btn{border-radius:16px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.32),0 14px 24px -14px rgba(6,90,84,.75)}
+.tabla .btn:hover{filter:none;background:#067c74}
+.tabla .wait .spin{border-color:rgba(7,28,51,.15);border-top-color:var(--accent)}

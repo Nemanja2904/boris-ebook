@@ -8,7 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/kupi/kupi.css?v=2612">
+<link rel="stylesheet" href="/kupi/kupi.css?v=2912">
+<script>
+  // Analiza profila (ponuda uz besplatan video) ima izgled strane /4-koraka/, ostali proizvodi ostaju tamni.
+  if (new URLSearchParams(location.search).get('p') === 'analiza') {
+    document.documentElement.classList.add('tabla');
+    document.write('<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700..900&family=Red+Hat+Text:wght@400..700&display=swap" rel="stylesheet">');
+  }
+</script>
 <script src="https://js.stripe.com/endive/stripe.js"></script>
 <script src="/kupi/kljuc.js"></script>
 </head>
@@ -181,6 +188,14 @@
         $('kTitle').textContent = 'Koji od 4 koraka fali tvom profilu?';
         $('kBody').textContent = 'Na konsultaciji od sat vremena zajedno prolazimo kroz tvoj profil i vidimo koji korak ti fali, a ti dobijaš plan za narednih 90 dana: šta da objavljuješ i koliko videa, koji stil montaže ti odgovara, gde da nađeš dobrog editora koji ne košta mnogo i kako da vodiš profil, a da ti to ne pojede ceo dan.';
       }
+    }
+    // Analiza profila: na ovoj strani nema šta da vidi, odmah bira termin (kratka pauza da Pixel stigne da ode).
+    if (k.paid && d.entry === 'analiza') {
+      $('done').hidden = true;
+      $('pending').hidden = false;
+      $('pending').lastElementChild.textContent = 'Plaćeno. Otvaram izbor termina.';
+      setTimeout(function () { location.replace(local(k.termin_url)); }, 700);
+      return;
     }
     if (k.paid) {
       // Kupio konsultaciju (samu ili ovde): nema ponude, samo termin.
